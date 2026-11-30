@@ -13,10 +13,13 @@ interface DayEntry {
 interface Props {
   monthIso: string;
   vacations: Vacation[];
-  teamSize: number;
   onDaySelect: (startIso: string, endIso: string) => void;
   onVacationClick: (vacation: Vacation) => void;
 }
+
+// 3+ ausencias el mismo día se marcan como baja disponibilidad, sin importar
+// el tamaño del equipo (un % del total casi nunca se alcanzaba en la práctica).
+const LOW_AVAILABILITY_THRESHOLD = 3;
 
 function buildDayMap(vacations: Vacation[]): Map<string, DayEntry[]> {
   const map = new Map<string, DayEntry[]>();
@@ -31,7 +34,7 @@ function buildDayMap(vacations: Vacation[]): Map<string, DayEntry[]> {
   return map;
 }
 
-export default function MonthView({ monthIso, vacations, teamSize, onDaySelect, onVacationClick }: Props) {
+export default function MonthView({ monthIso, vacations, onDaySelect, onVacationClick }: Props) {
   const [dragStart, setDragStart] = useState<string | null>(null);
   const [dragEnd, setDragEnd] = useState<string | null>(null);
 
@@ -76,7 +79,7 @@ export default function MonthView({ monthIso, vacations, teamSize, onDaySelect, 
           const inMonth = isSameMonth(iso, monthIso);
           const isToday = iso === today;
           const absentCount = entries.length;
-          const lowAvailability = teamSize > 0 && absentCount / teamSize >= 0.4 && absentCount >= 2;
+          const lowAvailability = absentCount >= LOW_AVAILABILITY_THRESHOLD;
           const coincide = absentCount >= 2;
           const selected = inDragRange(iso);
           const visible = entries.slice(0, 3);

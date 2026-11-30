@@ -200,7 +200,6 @@ export default function VacationsPage() {
               <MonthView
                 monthIso={startOfMonth(cursor)}
                 vacations={filteredVacations}
-                teamSize={members.length}
                 onDaySelect={handleDaySelect}
                 onVacationClick={handleVacationClick}
               />
@@ -209,7 +208,6 @@ export default function VacationsPage() {
               <WeekView
                 weekStartIso={startOfWeek(cursor)}
                 vacations={filteredVacations}
-                teamSize={members.length}
                 onDaySelect={handleDaySelect}
                 onVacationClick={handleVacationClick}
               />
