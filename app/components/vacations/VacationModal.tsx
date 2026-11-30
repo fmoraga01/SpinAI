@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { TeamMember, Vacation } from "@/lib/types";
 import { VacationInput } from "@/lib/storage";
 import { colorForMember } from "@/lib/vacationColors";
 import { countBusinessDays, formatRangeShort } from "@/lib/vacationDates";
+import { focusHandlers, inputStyle } from "./formStyles";
 
 interface Props {
   members: TeamMember[];
@@ -16,16 +17,117 @@ interface Props {
   onDelete: (id: string) => Promise<void>;
 }
 
-const inputStyle: React.CSSProperties = {
-  background: "var(--color-surface)",
-  border: "1px solid var(--color-border)",
-  borderRadius: "var(--radius-md)",
-  padding: "8px 10px",
-  color: "var(--color-text-primary)",
-  fontSize: 13,
-  width: "100%",
-  outline: "none",
-};
+// Mismo patrón que StatusSelect (app/proyectos/ProjectForm.tsx) y MemberSelect
+// (app/components/TemplateEditor.tsx): botón + lista de opciones propia, en
+// vez de un <select> nativo (cuyo menú desplegado no se puede restylear en
+// ningún navegador).
+function memberOptionStyle(selected: boolean, isLast: boolean): React.CSSProperties {
+  return {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    width: "100%",
+    textAlign: "left",
+    padding: "7px 10px",
+    fontSize: 12,
+    cursor: "pointer",
+    background: selected ? "#2C40FF12" : "transparent",
+    color: selected ? "var(--color-primary)" : "var(--color-text-primary)",
+    border: "none",
+    borderBottom: isLast ? "none" : "1px solid var(--color-border)",
+  };
+}
+
+function MemberSelect({ members, value, onChange }: { members: TeamMember[]; value: string; onChange: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const selected = members.find((m) => m.id === value) ?? null;
+
+  useEffect(() => {
+    if (!open) return;
+    function onDocMouseDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    document.addEventListener("mousedown", onDocMouseDown);
+    return () => document.removeEventListener("mousedown", onDocMouseDown);
+  }, [open]);
+
+  return (
+    <div ref={ref} style={{ position: "relative" }}>
+      <button
+        type="button"
+        onClick={() => members.length > 0 && setOpen((o) => !o)}
+        disabled={members.length === 0}
+        style={{
+          width: "100%",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 6,
+          background: "var(--color-surface-elevated)",
+          border: `1px solid ${open ? "var(--color-primary)" : "var(--color-border)"}`,
+          borderRadius: "var(--radius-md)",
+          padding: "8px 12px",
+          fontSize: 13,
+          color: selected ? "var(--color-text-primary)" : "#6B7280",
+          cursor: members.length === 0 ? "default" : "pointer",
+          transition: "border-color 150ms",
+        }}
+      >
+        <span className="flex items-center gap-2" style={{ overflow: "hidden" }}>
+          {selected && (
+            <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: colorForMember(selected.id, selected.name) }} />
+          )}
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {selected ? selected.name : "Sin integrantes"}
+          </span>
+        </span>
+        <span
+          style={{
+            fontSize: 9,
+            color: "#6B7280",
+            flexShrink: 0,
+            transform: open ? "rotate(180deg)" : "none",
+            transition: "transform 150ms",
+          }}
+        >
+          ▾
+        </span>
+      </button>
+      {open && (
+        <div
+          style={{
+            position: "absolute",
+            top: "calc(100% + 4px)",
+            left: 0,
+            right: 0,
+            zIndex: 20,
+            background: "var(--color-surface-elevated)",
+            border: "1px solid var(--color-border)",
+            borderRadius: "var(--radius-md)",
+            boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
+            maxHeight: 180,
+            overflowY: "auto",
+          }}
+        >
+          {members.map((m, i) => (
+            <button
+              key={m.id}
+              type="button"
+              onClick={() => { onChange(m.id); setOpen(false); }}
+              style={memberOptionStyle(value === m.id, i === members.length - 1)}
+              onMouseEnter={(e) => { if (value !== m.id) e.currentTarget.style.background = "var(--color-surface)"; }}
+              onMouseLeave={(e) => { if (value !== m.id) e.currentTarget.style.background = "transparent"; }}
+            >
+              <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: colorForMember(m.id, m.name) }} />
+              {m.name}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function VacationModal({ members, vacation, draftRange, conflictCount, onClose, onSave, onDelete }: Props) {
   const [editing, setEditing] = useState(vacation === null);
@@ -175,22 +277,31 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
             <form onSubmit={handleSubmit} className="flex flex-col gap-3">
               <div>
                 <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Integrante</label>
-                <select value={memberId} onChange={(e) => setMemberId(e.target.value)} style={inputStyle} required>
-                  {members.length === 0 && <option value="">Sin integrantes</option>}
-                  {members.map((m) => (
-                    <option key={m.id} value={m.id}>{m.name}</option>
-                  ))}
-                </select>
+                <MemberSelect members={members} value={memberId} onChange={setMemberId} />
               </div>
 
               <div className="flex gap-3">
                 <div style={{ flex: 1 }}>
                   <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Fecha de inicio</label>
-                  <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} style={inputStyle} required />
+                  <input
+                    type="date"
+                    value={startDate}
+                    onChange={(e) => setStartDate(e.target.value)}
+                    style={inputStyle}
+                    required
+                    {...focusHandlers()}
+                  />
                 </div>
                 <div style={{ flex: 1 }}>
                   <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Fecha de término</label>
-                  <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} style={inputStyle} required />
+                  <input
+                    type="date"
+                    value={endDate}
+                    onChange={(e) => setEndDate(e.target.value)}
+                    style={inputStyle}
+                    required
+                    {...focusHandlers()}
+                  />
                 </div>
               </div>
 
@@ -216,6 +327,7 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
                   rows={2}
                   style={{ ...inputStyle, resize: "vertical" }}
                   placeholder="Observaciones..."
+                  {...focusHandlers()}
                 />
               </div>
 
@@ -226,7 +338,14 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
                   <button
                     type="button"
                     onClick={() => setEditing(false)}
-                    style={{ padding: "8px 14px", borderRadius: "var(--radius-md)", border: "1px solid var(--color-border)", background: "transparent", color: "#9CA3AF", fontSize: 13, fontWeight: 500, cursor: "pointer" }}
+                    style={{
+                      padding: "8px 14px", borderRadius: "var(--radius-md)",
+                      border: "1px solid var(--color-border)", background: "transparent",
+                      color: "#9CA3AF", fontSize: 13, fontWeight: 500, cursor: "pointer",
+                      transition: "background 150ms ease",
+                    }}
+                    onMouseEnter={(e) => { e.currentTarget.style.background = "var(--color-border)"; }}
+                    onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}
                   >
                     Cancelar
                   </button>
@@ -241,7 +360,10 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
                     cursor: saving ? "wait" : "pointer",
                     opacity: saving ? 0.7 : 1,
                     boxShadow: "var(--shadow-glow-sm)",
+                    transition: "box-shadow 150ms ease",
                   }}
+                  onMouseEnter={(e) => { if (!saving) e.currentTarget.style.boxShadow = "var(--shadow-glow)"; }}
+                  onMouseLeave={(e) => { e.currentTarget.style.boxShadow = "var(--shadow-glow-sm)"; }}
                 >
                   {saving ? "Guardando..." : vacation ? "Guardar cambios" : "Agregar vacaciones"}
                 </button>
