@@ -276,3 +276,15 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
     desde `20260730120000_bloquear_acceso_anon.sql`). Pendiente de
     confirmación del usuario tras correrlo en el Supabase de prod y probar
     `/vacaciones` ahí.
+
+- 2026-11-30: **promoción ejecutada.** `dev` estaba 2 commits adelante de
+  `main` (registro de la promoción anterior en este checklist, más un
+  cambio de copy puro: el eyebrow sobre el título de `/vacaciones` pasó de
+  "Equipo" a "Visión general"). Sin migraciones SQL nuevas, sin variables
+  de entorno nuevas, sin diff en `lib/featureFlags.ts`. `npm run verify`
+  (lint + build + 93 tests + check-sdd-state) en verde sobre `dev` antes
+  de promover. `main` avanzó por fast-forward de `b8b5384` a `c35b24b`
+  (sin conflictos) vía `git push origin origin/dev:main`. Sigue pendiente
+  el mismo bloque de SQL de la promoción anterior
+  (`20261130120000_crear_vacations.sql`) — no se agregó ninguna migración
+  nueva en este cutover.
