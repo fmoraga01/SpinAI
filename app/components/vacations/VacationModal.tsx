@@ -149,7 +149,7 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
                     color: vacation.status === "aprobada" ? "#22C55E" : "#F59E0B",
                   }}
                 >
-                  {vacation.status === "aprobada" ? "● Aprobada" : "◐ Pendiente"}
+                  {vacation.status === "aprobada" ? "● Aprobada" : "◐ Pendiente de aprobación"}
                 </span>
               </div>
 
@@ -221,7 +221,7 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
               <div>
                 <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Estado</label>
                 <select value={status} onChange={(e) => setStatus(e.target.value as VacationStatus)} style={inputStyle}>
-                  <option value="pendiente">Pendiente</option>
+                  <option value="pendiente">Pendiente de aprobación</option>
                   <option value="aprobada">Aprobada</option>
                 </select>
               </div>

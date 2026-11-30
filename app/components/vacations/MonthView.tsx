@@ -156,7 +156,7 @@ export default function MonthView({ monthIso, vacations, teamSize, onDaySelect, 
 
       <div className="flex items-center gap-4" style={{ marginTop: 10, fontSize: 11, color: "#4B5563" }}>
         <span className="flex items-center gap-1.5"><span style={{ width: 10, height: 10, borderRadius: 3, border: "1px solid #6B7280", background: "#6B7280cc" }} />Aprobada</span>
-        <span className="flex items-center gap-1.5"><span style={{ width: 10, height: 10, borderRadius: 3, border: "1px dashed #6B7280", background: "#6B728055" }} />Pendiente</span>
+        <span className="flex items-center gap-1.5"><span style={{ width: 10, height: 10, borderRadius: 3, border: "1px dashed #6B7280", background: "#6B728055" }} />Pendiente de aprobación</span>
         <span className="flex items-center gap-1.5"><span style={{ width: 8, height: 8, borderRadius: 999, background: "#F59E0B" }} />2+ coinciden</span>
         <span className="flex items-center gap-1.5"><span style={{ width: 8, height: 8, borderRadius: 999, background: "#F87171" }} />Baja disponibilidad</span>
         <span>Arrastra sobre los días para crear una solicitud</span>

@@ -16,7 +16,7 @@ interface Props {
 
 const STATUS_META: Record<VacationStatus, { label: string; color: string }> = {
   aprobada: { label: "Aprobadas", color: "#22C55E" },
-  pendiente: { label: "Pendientes", color: "#F59E0B" },
+  pendiente: { label: "Pendientes de aprobación", color: "#F59E0B" },
 };
 
 function Chip({
