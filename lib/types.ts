@@ -46,3 +46,17 @@ export interface LogEntry {
   dateB: string;
   createdAt: string;
 }
+
+export type VacationStatus = "pendiente" | "aprobada";
+
+export interface Vacation {
+  id: string;
+  memberId: string | null;
+  memberName: string;
+  startDate: string; // ISO date string (yyyy-mm-dd)
+  endDate: string; // ISO date string (yyyy-mm-dd)
+  businessDays: number;
+  status: VacationStatus;
+  notes?: string;
+  createdAt: string;
+}

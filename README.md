@@ -16,6 +16,7 @@ SpinAI es una app interna para equipos que necesitan rotar el rol de facilitador
 
 - **Ruleta de asignación** — gira y asigna aleatoriamente a cada integrante activo un viernes
 - **Calendario de asignados** — visualiza los próximos turnos con drag & drop para intercambiar fechas
+- **Vacaciones del equipo** — calendario mensual/semanal/anual de vacaciones, con filtros, indicadores y alertas de coincidencia entre integrantes
 - **Preparación de láminas** — cada asignado puede preparar su agenda, puntos clave y notas antes de la reunión
 - **Vista de presentación** — modo pantalla completa con ítems tachables durante la reunión
 - **Notificación manual** — botón en el home para avisar al equipo quién presenta este viernes
@@ -81,10 +82,29 @@ Abre [http://localhost:3000](http://localhost:3000)
 
 ## Base de datos (Supabase)
 
-Tablas requeridas: `members`, `assignments`, `templates`, `assignment_logs`
+Tablas requeridas: `members`, `assignments`, `templates`, `assignment_logs`, `vacations`
 
 Para habilitar emails, agrega la columna de email a la tabla de miembros:
 
 ```sql
 alter table members add column if not exists email text;
+```
+
+Para habilitar el calendario de vacaciones del equipo, crea la tabla `vacations`:
+
+```sql
+create table if not exists vacations (
+  id uuid primary key default gen_random_uuid(),
+  member_id uuid references members(id) on delete set null,
+  member_name text not null,
+  start_date date not null,
+  end_date date not null,
+  business_days int not null,
+  status text not null default 'pendiente' check (status in ('pendiente', 'aprobada')),
+  notes text,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists vacations_member_id_idx on vacations(member_id);
+create index if not exists vacations_date_range_idx on vacations(start_date, end_date);
 ```

@@ -1,5 +1,5 @@
 import { getSupabase } from "./supabase";
-import { AppData, TeamMember, Assignment, Template, LogEntry, SlideTheme, SlideFont, SlideSize } from "./types";
+import { AppData, TeamMember, Assignment, Template, LogEntry, SlideTheme, SlideFont, SlideSize, Vacation, VacationStatus } from "./types";
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -21,6 +21,35 @@ function rowToAssignment(row: Record<string, unknown>): Assignment {
     date: row.date as string,
     createdAt: row.created_at as string,
   };
+}
+
+function rowToVacation(row: Record<string, unknown>): Vacation {
+  return {
+    id: row.id as string,
+    memberId: (row.member_id as string | null) ?? null,
+    memberName: row.member_name as string,
+    startDate: row.start_date as string,
+    endDate: row.end_date as string,
+    businessDays: row.business_days as number,
+    status: row.status as VacationStatus,
+    notes: (row.notes as string | null) ?? undefined,
+    createdAt: row.created_at as string,
+  };
+}
+
+// Días hábiles (lunes a viernes) entre dos fechas ISO, ambos extremos incluidos.
+export function countBusinessDays(startDate: string, endDate: string): number {
+  const start = new Date(startDate + "T12:00:00");
+  const end = new Date(endDate + "T12:00:00");
+  if (end < start) return 0;
+  let count = 0;
+  const cur = new Date(start);
+  while (cur <= end) {
+    const day = cur.getDay();
+    if (day !== 0 && day !== 6) count++;
+    cur.setDate(cur.getDate() + 1);
+  }
+  return count;
 }
 
 // ─── Load ────────────────────────────────────────────────────────────────────
@@ -58,6 +87,13 @@ export async function loadData(): Promise<AppData> {
     members: (members ?? []).map(rowToMember),
     assignments: valid,
   };
+}
+
+export async function loadMembers(): Promise<TeamMember[]> {
+  const db = getSupabase();
+  const { data, error } = await db.from("members").select("*").order("created_at");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(rowToMember);
 }
 
 // ─── Members ─────────────────────────────────────────────────────────────────
@@ -102,14 +138,16 @@ export async function addMember(name: string, email?: string): Promise<TeamMembe
 export async function updateMemberName(id: string, name: string): Promise<void> {
   const db = getSupabase();
   const trimmed = name.trim();
-  const [{ error: e1 }, { error: e2 }, { error: e3 }] = await Promise.all([
+  const [{ error: e1 }, { error: e2 }, { error: e3 }, { error: e4 }] = await Promise.all([
     db.from("members").update({ name: trimmed }).eq("id", id),
     db.from("assignments").update({ member_name: trimmed }).eq("member_id", id),
     db.from("templates").update({ member_name: trimmed }).eq("member_id", id),
+    db.from("vacations").update({ member_name: trimmed }).eq("member_id", id),
   ]);
   if (e1) throw new Error(e1.message);
   if (e2) throw new Error(e2.message);
   if (e3) throw new Error(e3.message);
+  if (e4) throw new Error(e4.message);
 }
 
 export async function updateMemberEmail(id: string, email: string): Promise<void> {
@@ -152,6 +190,8 @@ export async function removeMember(id: string): Promise<void> {
     .gte("date", today);
   // Delete past assignments (no longer relevant)
   await db.from("assignments").delete().eq("member_id", id).lt("date", today);
+  // Vacaciones: se conservan como historial, solo se desvincula el integrante
+  await db.from("vacations").update({ member_id: null }).eq("member_id", id);
   const { error } = await db.from("members").delete().eq("id", id);
   if (error) throw new Error(error.message);
   await clearLogsIfNoAssignments(db);
@@ -352,5 +392,66 @@ export async function saveTemplate(template: Template): Promise<void> {
     .from("templates")
     .upsert(row, { onConflict: "assignment_id" });
 
+  if (error) throw new Error(error.message);
+}
+
+// ─── Vacaciones ───────────────────────────────────────────────────────────────
+
+export async function loadVacations(): Promise<Vacation[]> {
+  const db = getSupabase();
+  const { data, error } = await db
+    .from("vacations")
+    .select("*")
+    .order("start_date");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map(rowToVacation);
+}
+
+export interface VacationInput {
+  memberId: string;
+  memberName: string;
+  startDate: string;
+  endDate: string;
+  notes?: string;
+  status: VacationStatus;
+}
+
+export async function addVacation(input: VacationInput): Promise<Vacation> {
+  const db = getSupabase();
+  const { data, error } = await db
+    .from("vacations")
+    .insert({
+      member_id: input.memberId,
+      member_name: input.memberName,
+      start_date: input.startDate,
+      end_date: input.endDate,
+      business_days: countBusinessDays(input.startDate, input.endDate),
+      notes: input.notes?.trim() || null,
+      status: input.status,
+    })
+    .select()
+    .single();
+  if (error) throw new Error(error.message);
+  return rowToVacation(data);
+}
+
+export async function updateVacation(id: string, input: VacationInput): Promise<void> {
+  const { error } = await getSupabase()
+    .from("vacations")
+    .update({
+      member_id: input.memberId,
+      member_name: input.memberName,
+      start_date: input.startDate,
+      end_date: input.endDate,
+      business_days: countBusinessDays(input.startDate, input.endDate),
+      notes: input.notes?.trim() || null,
+      status: input.status,
+    })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+export async function removeVacation(id: string): Promise<void> {
+  const { error } = await getSupabase().from("vacations").delete().eq("id", id);
   if (error) throw new Error(error.message);
 }

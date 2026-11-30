@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useDrawer, DrawerView } from "./DrawerContext";
 import { loadData } from "@/lib/storage";
@@ -13,6 +14,7 @@ function hasUpcomingAssignments(assignments: { date: string }[]): boolean {
 
 export default function Nav() {
   const { drawer, openDrawer } = useDrawer();
+  const pathname = usePathname();
   const [rouletteVisible, setRouletteVisible] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -66,6 +68,21 @@ export default function Nav() {
 
         {/* Nav links */}
         <nav className="flex items-center gap-1">
+          <Link
+            href="/vacaciones"
+            style={{
+              padding: "6px 14px",
+              borderRadius: "var(--radius-md)",
+              fontSize: 14,
+              fontWeight: 500,
+              color: pathname === "/vacaciones" ? "#fff" : "var(--color-tertiary)",
+              background: pathname === "/vacaciones" ? "#2C40FF22" : "transparent",
+              border: "1px solid " + (pathname === "/vacaciones" ? "#2C40FF55" : "transparent"),
+              transition: "all 150ms ease",
+            }}
+          >
+            Vacaciones
+          </Link>
           {visibleLinks.map(({ view, label }) => {
             const active = drawer === view;
             return (
