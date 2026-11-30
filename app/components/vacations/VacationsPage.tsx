@@ -61,6 +61,11 @@ export default function VacationsPage() {
     });
   }, [vacations, selectedMemberIds, selectedStatuses]);
 
+  const membersWithVacations = useMemo(() => {
+    const idsWithVacations = new Set(vacations.map((v) => v.memberId).filter((id): id is string => !!id));
+    return members.filter((m) => idsWithVacations.has(m.id));
+  }, [members, vacations]);
+
   const periodValue = cursor.slice(0, 7); // "yyyy-mm"
 
   function handlePeriodChange(yyyyMm: string) {
@@ -183,7 +188,7 @@ export default function VacationsPage() {
           <SummaryCards memberCount={members.length} vacations={vacations} />
 
           <FiltersBar
-            members={members}
+            members={membersWithVacations}
             selectedMemberIds={selectedMemberIds}
             onToggleMember={toggleMember}
             onSelectAllMembers={() => {
