@@ -68,13 +68,30 @@ export default function VacationsPage() {
     setMode("mes");
   }
 
+  function nearestVacationStart(memberId: string): string | null {
+    const memberVacations = vacations.filter((v) => v.memberId === memberId);
+    if (memberVacations.length === 0) return null;
+    const today = todayISO();
+    const upcoming = memberVacations.filter((v) => v.endDate >= today).sort((a, b) => a.startDate.localeCompare(b.startDate));
+    if (upcoming.length > 0) return upcoming[0].startDate;
+    const past = [...memberVacations].sort((a, b) => b.startDate.localeCompare(a.startDate));
+    return past[0].startDate;
+  }
+
   function toggleMember(id: string) {
-    setSelectedMemberIds((prev) => {
-      const base = prev === null ? new Set<string>() : new Set(prev);
-      if (base.has(id)) base.delete(id);
-      else base.add(id);
-      return base.size === 0 ? null : base;
-    });
+    const base = selectedMemberIds === null ? new Set<string>() : new Set(selectedMemberIds);
+    const isAdding = !base.has(id);
+    if (isAdding) base.add(id);
+    else base.delete(id);
+    setSelectedMemberIds(base.size === 0 ? null : base);
+
+    if (isAdding) {
+      const nearest = nearestVacationStart(id);
+      if (nearest) {
+        setCursor(startOfMonth(nearest));
+        setMode("mes");
+      }
+    }
   }
 
   function toggleStatus(status: VacationStatus) {
