@@ -62,7 +62,7 @@ export default function SummaryCards({ memberCount, vacations }: Props) {
     {
       label: "De vacaciones ahora",
       value: onVacationToday,
-      accent: "#22C55E",
+      accent: "#2C40FF",
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <circle cx="12" cy="12" r="10" />
@@ -75,7 +75,7 @@ export default function SummaryCards({ memberCount, vacations }: Props) {
     {
       label: "Próximas vacaciones",
       value: upcoming,
-      accent: "#06B6D4",
+      accent: "#2C40FF",
       icon: (
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
           <rect x="3" y="4" width="18" height="18" rx="2" />
