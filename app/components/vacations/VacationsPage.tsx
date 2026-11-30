@@ -79,19 +79,18 @@ export default function VacationsPage() {
   }
 
   function toggleMember(id: string) {
-    const base = selectedMemberIds === null ? new Set<string>() : new Set(selectedMemberIds);
-    const isAdding = !base.has(id);
-    if (isAdding) base.add(id);
-    else base.delete(id);
-    setSelectedMemberIds(base.size === 0 ? null : base);
-
-    if (isAdding) {
-      const nearest = nearestVacationStart(id);
-      if (nearest) {
-        setCursor(startOfMonth(nearest));
-        setMode("mes");
-      }
+    const isDeselecting = selectedMemberIds !== null && selectedMemberIds.has(id);
+    if (isDeselecting) {
+      setSelectedMemberIds(null);
+      setCursor(todayISO());
+      setMode("mes");
+      return;
     }
+
+    setSelectedMemberIds(new Set([id]));
+    const nearest = nearestVacationStart(id);
+    setCursor(nearest ? startOfMonth(nearest) : todayISO());
+    setMode("mes");
   }
 
   function toggleStatus(status: VacationStatus) {
@@ -187,7 +186,11 @@ export default function VacationsPage() {
             members={members}
             selectedMemberIds={selectedMemberIds}
             onToggleMember={toggleMember}
-            onSelectAllMembers={() => setSelectedMemberIds(null)}
+            onSelectAllMembers={() => {
+              setSelectedMemberIds(null);
+              setCursor(todayISO());
+              setMode("mes");
+            }}
             selectedStatuses={selectedStatuses}
             onToggleStatus={toggleStatus}
             periodValue={periodValue}
