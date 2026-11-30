@@ -70,10 +70,10 @@ export default function VacationsPage() {
 
   function toggleMember(id: string) {
     setSelectedMemberIds((prev) => {
-      const base = prev === null ? new Set(members.map((m) => m.id)) : new Set(prev);
+      const base = prev === null ? new Set<string>() : new Set(prev);
       if (base.has(id)) base.delete(id);
       else base.add(id);
-      return base;
+      return base.size === 0 ? null : base;
     });
   }
 
