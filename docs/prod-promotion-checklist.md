@@ -287,3 +287,16 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
   ninguna migración nueva en este cutover; el bloque de SQL de la
   promoción anterior (`20261130120000_crear_vacations.sql`) quedó
   confirmado como aplicado en el Supabase de prod por el usuario.
+
+- 2026-11-30: **promoción ejecutada.** `dev` estaba 3 commits adelante de
+  `main` (dos registros de checklist de promociones anteriores, más un
+  fix de datos: con usuarios reales cargando vacaciones en prod, la
+  tarjeta "Próximas vacaciones" contaba solicitudes en vez de personas
+  — 7 personas cargadas mostraban 8 porque una tenía dos períodos
+  futuros — se corrigió para deduplicar por integrante, igual que "De
+  vacaciones ahora"). Sin migraciones SQL nuevas, sin variables de
+  entorno nuevas, sin diff en `lib/featureFlags.ts`. `npm run verify`
+  (lint + build + 93 tests + check-sdd-state) en verde sobre `dev` antes
+  de promover. `main` avanzó por fast-forward de `c35b24b` a `7adb366`
+  (sin conflictos) vía `git push origin origin/dev:main`. Sin bloque de
+  SQL que correr en este cutover.
