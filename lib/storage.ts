@@ -1,4 +1,4 @@
-import { AppData, TeamMember, Template, LogEntry, Vacation, VacationStatus } from "./types";
+import { AppData, TeamMember, Template, LogEntry, Vacation } from "./types";
 import { getNextFridays as getNextFridaysShared } from "./teamRows";
 
 /**
@@ -142,7 +142,6 @@ export interface VacationInput {
   memberName: string;
   startDate: string;
   endDate: string;
-  status: VacationStatus;
   notes?: string;
 }
 

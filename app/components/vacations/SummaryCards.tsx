@@ -44,7 +44,6 @@ export default function SummaryCards({ memberCount, vacations }: Props) {
   ).size;
 
   const upcoming = vacations.filter((v) => v.startDate > today).length;
-  const pending = vacations.filter((v) => v.status === "pendiente").length;
 
   const stats: Stat[] = [
     {
@@ -86,21 +85,10 @@ export default function SummaryCards({ memberCount, vacations }: Props) {
         </svg>
       ),
     },
-    {
-      label: "Pendientes de aprobación",
-      value: pending,
-      accent: "#F59E0B",
-      icon: (
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-          <circle cx="12" cy="12" r="10" />
-          <polyline points="12 6 12 12 16 14" />
-        </svg>
-      ),
-    },
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+    <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
       {stats.map((s) => (
         <div
           key={s.label}

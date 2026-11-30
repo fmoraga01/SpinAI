@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { TeamMember, Vacation, VacationStatus } from "@/lib/types";
+import { TeamMember, Vacation } from "@/lib/types";
 import { VacationInput } from "@/lib/storage";
 import { colorForMember } from "@/lib/vacationColors";
 import { countBusinessDays, formatRangeShort } from "@/lib/vacationDates";
@@ -32,7 +32,6 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
   const [memberId, setMemberId] = useState(vacation?.memberId ?? members[0]?.id ?? "");
   const [startDate, setStartDate] = useState(vacation?.startDate ?? draftRange?.start ?? "");
   const [endDate, setEndDate] = useState(vacation?.endDate ?? draftRange?.end ?? "");
-  const [status, setStatus] = useState<VacationStatus>(vacation?.status ?? "pendiente");
   const [notes, setNotes] = useState(vacation?.notes ?? "");
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -61,7 +60,6 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
         memberName: member.name,
         startDate,
         endDate,
-        status,
         notes: notes.trim() || undefined,
       });
       onClose();
@@ -143,14 +141,6 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
 
               <div className="flex items-center gap-4" style={{ fontSize: 12, color: "#9CA3AF" }}>
                 <span>{vacation.businessDays} días hábiles</span>
-                <span
-                  style={{
-                    fontWeight: 600,
-                    color: vacation.status === "aprobada" ? "#22C55E" : "#F59E0B",
-                  }}
-                >
-                  {vacation.status === "aprobada" ? "● Aprobada" : "◐ Pendiente de aprobación"}
-                </span>
               </div>
 
               {vacation.notes && (
@@ -217,14 +207,6 @@ export default function VacationModal({ members, vacation, draftRange, conflictC
                   ⚠ {conflictCount} integrante{conflictCount === 1 ? "" : "s"} más ya tiene vacaciones en este período.
                 </p>
               )}
-
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Estado</label>
-                <select value={status} onChange={(e) => setStatus(e.target.value as VacationStatus)} style={inputStyle}>
-                  <option value="pendiente">Pendiente de aprobación</option>
-                  <option value="aprobada">Aprobada</option>
-                </select>
-              </div>
 
               <div>
                 <label style={{ fontSize: 11, fontWeight: 600, color: "#9CA3AF", display: "block", marginBottom: 4 }}>Comentarios (opcional)</label>

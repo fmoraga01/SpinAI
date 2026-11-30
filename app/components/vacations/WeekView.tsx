@@ -117,9 +117,8 @@ export default function WeekView({ weekStartIso, vacations, teamSize, onDaySelec
                     style={{
                       fontSize: 11, fontWeight: 600, textAlign: "left", color: "#fff",
                       padding: "4px 6px", borderRadius: 4,
-                      background: color + (vacation.status === "pendiente" ? "55" : "cc"),
+                      background: color + "cc",
                       border: "1px solid " + color,
-                      borderStyle: vacation.status === "pendiente" ? "dashed" : "solid",
                       cursor: "pointer", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                     }}
                   >

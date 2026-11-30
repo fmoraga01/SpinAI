@@ -1,6 +1,6 @@
 "use client";
 
-import { TeamMember, VacationStatus } from "@/lib/types";
+import { TeamMember } from "@/lib/types";
 import { colorForMember } from "@/lib/vacationColors";
 
 interface Props {
@@ -8,16 +8,7 @@ interface Props {
   selectedMemberIds: Set<string> | null; // null = todos
   onToggleMember: (id: string) => void;
   onSelectAllMembers: () => void;
-  selectedStatuses: Set<VacationStatus>;
-  onToggleStatus: (status: VacationStatus) => void;
-  periodValue: string; // "yyyy-mm"
-  onPeriodChange: (yyyyMm: string) => void;
 }
-
-const STATUS_META: Record<VacationStatus, { label: string; color: string }> = {
-  aprobada: { label: "Aprobadas", color: "#22C55E" },
-  pendiente: { label: "Pendientes de aprobación", color: "#F59E0B" },
-};
 
 function Chip({
   active,
@@ -57,10 +48,6 @@ export default function FiltersBar({
   selectedMemberIds,
   onToggleMember,
   onSelectAllMembers,
-  selectedStatuses,
-  onToggleStatus,
-  periodValue,
-  onPeriodChange,
 }: Props) {
   return (
     <div
@@ -101,43 +88,6 @@ export default function FiltersBar({
             {m.name}
           </Chip>
         ))}
-      </div>
-
-      <div className="flex items-center gap-1.5" style={{ borderLeft: "1px solid var(--color-border)", paddingLeft: 16 }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "#4B5563", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 2 }}>
-          Estado
-        </span>
-        {(Object.keys(STATUS_META) as VacationStatus[]).map((status) => (
-          <Chip
-            key={status}
-            active={selectedStatuses.has(status)}
-            color={STATUS_META[status].color}
-            onClick={() => onToggleStatus(status)}
-          >
-            {STATUS_META[status].label}
-          </Chip>
-        ))}
-      </div>
-
-      <div className="flex items-center gap-1.5" style={{ borderLeft: "1px solid var(--color-border)", paddingLeft: 16 }}>
-        <span style={{ fontSize: 11, fontWeight: 600, color: "#4B5563", textTransform: "uppercase", letterSpacing: "0.04em", marginRight: 2 }}>
-          Período
-        </span>
-        <input
-          type="month"
-          value={periodValue}
-          onChange={(e) => e.target.value && onPeriodChange(e.target.value)}
-          title="Filtrar por mes o período específico"
-          style={{
-            background: "var(--color-surface)",
-            border: "1px solid var(--color-border)",
-            borderRadius: "var(--radius-md)",
-            padding: "5px 8px",
-            fontSize: 12,
-            color: "var(--color-text-primary)",
-            outline: "none",
-          }}
-        />
       </div>
     </div>
   );

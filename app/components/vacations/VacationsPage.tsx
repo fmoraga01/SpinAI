@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { TeamMember, Vacation, VacationStatus } from "@/lib/types";
+import { TeamMember, Vacation } from "@/lib/types";
 import { addVacation, loadData, loadVacations, removeVacation, updateVacation, VacationInput } from "@/lib/storage";
 import { addDays, addMonths, addYears, businessDaysInRange, monthLabel, startOfMonth, startOfWeek, startOfYear, todayISO } from "@/lib/vacationDates";
 import SummaryCards from "./SummaryCards";
@@ -27,7 +27,6 @@ export default function VacationsPage() {
   const [cursor, setCursor] = useState(todayISO());
 
   const [selectedMemberIds, setSelectedMemberIds] = useState<Set<string> | null>(null);
-  const [selectedStatuses, setSelectedStatuses] = useState<Set<VacationStatus>>(new Set(["pendiente", "aprobada"]));
 
   const [modal, setModal] = useState<ModalState>(null);
 
@@ -52,26 +51,14 @@ export default function VacationsPage() {
   }, []);
 
   const filteredVacations = useMemo(() => {
-    return vacations.filter((v) => {
-      if (!selectedStatuses.has(v.status)) return false;
-      if (selectedMemberIds !== null) {
-        if (!v.memberId || !selectedMemberIds.has(v.memberId)) return false;
-      }
-      return true;
-    });
-  }, [vacations, selectedMemberIds, selectedStatuses]);
+    if (selectedMemberIds === null) return vacations;
+    return vacations.filter((v) => v.memberId && selectedMemberIds.has(v.memberId));
+  }, [vacations, selectedMemberIds]);
 
   const membersWithVacations = useMemo(() => {
     const idsWithVacations = new Set(vacations.map((v) => v.memberId).filter((id): id is string => !!id));
     return members.filter((m) => idsWithVacations.has(m.id));
   }, [members, vacations]);
-
-  const periodValue = cursor.slice(0, 7); // "yyyy-mm"
-
-  function handlePeriodChange(yyyyMm: string) {
-    setCursor(`${yyyyMm}-01`);
-    setMode("mes");
-  }
 
   function nearestVacationStart(memberId: string): string | null {
     const memberVacations = vacations.filter((v) => v.memberId === memberId);
@@ -96,15 +83,6 @@ export default function VacationsPage() {
     const nearest = nearestVacationStart(id);
     setCursor(nearest ? startOfMonth(nearest) : todayISO());
     setMode("mes");
-  }
-
-  function toggleStatus(status: VacationStatus) {
-    setSelectedStatuses((prev) => {
-      const next = new Set(prev);
-      if (next.has(status)) next.delete(status);
-      else next.add(status);
-      return next;
-    });
   }
 
   function handlePrev() {
@@ -196,10 +174,6 @@ export default function VacationsPage() {
               setCursor(todayISO());
               setMode("mes");
             }}
-            selectedStatuses={selectedStatuses}
-            onToggleStatus={toggleStatus}
-            periodValue={periodValue}
-            onPeriodChange={handlePeriodChange}
           />
 
           <div
