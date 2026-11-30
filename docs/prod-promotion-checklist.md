@@ -246,3 +246,33 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
   avanzó por fast-forward de `865bfb4` a `9219ed0` (sin conflictos) vía
   `git push origin origin/dev:main`. Sin bloque de SQL que correr en este
   cutover.
+
+- 2026-11-30: **promoción ejecutada.** `dev` estaba 10 commits adelante de
+  `main` (feature completa "Vacaciones del equipo": calendario mensual/
+  semanal/anual de vacaciones por integrante, con bloques de color por
+  persona, tarjetas resumen, filtro por integrante (selección única, salta
+  al mes de su vacación más próxima al activarse), alta/edición/
+  eliminación con conteo de días hábiles, y varias iteraciones de ajuste
+  pedidas por el usuario tras probarla: fix del filtro de integrante, se
+  quitaron los estados "Aprobada"/"Pendiente de aprobación" y el filtro de
+  período para simplificar la UI, restyle del formulario para igualar los
+  demás formularios de la app — dropdown propio de integrante en vez de
+  `<select>` nativo, hovers consistentes —, unificación de color de ícono
+  en las tarjetas resumen, y recalibración del umbral de "baja
+  disponibilidad" de porcentaje del equipo total a un número fijo de
+  ausencias (3+), porque con el cálculo por % casi nunca se disparaba en
+  equipos de tamaño normal). `npm run verify` (lint + build + 93 tests +
+  check-sdd-state) en verde sobre `dev` antes de promover. `main` avanzó
+  por fast-forward de `7f9e00f` a `b8b5384` (sin conflictos) vía
+  `git push origin origin/dev:main`. Sin variables de entorno nuevas (usa
+  el mismo `SUPABASE_SERVICE_ROLE_KEY` ya configurado en Production desde
+  la promoción del 2026-07-30); sin diff en `lib/featureFlags.ts` entre
+  ramas.
+  - **Hay un bloque de SQL pendiente de correr en Supabase prod**, a
+    diferencia de los cutovers anteriores desde 2026-08-07:
+    `supabase/migrations/20261130120000_crear_vacations.sql` — crea la
+    tabla `vacations` (RLS habilitado, sin policy para `anon`, mismo
+    patrón que `members`/`assignments`/`templates`/`assignment_logs`
+    desde `20260730120000_bloquear_acceso_anon.sql`). Pendiente de
+    confirmación del usuario tras correrlo en el Supabase de prod y probar
+    `/vacaciones` ahí.
