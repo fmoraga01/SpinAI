@@ -43,7 +43,11 @@ export default function SummaryCards({ memberCount, vacations }: Props) {
       .map((v) => v.memberId ?? v.memberName)
   ).size;
 
-  const upcoming = vacations.filter((v) => v.startDate > today).length;
+  const upcoming = new Set(
+    vacations
+      .filter((v) => v.startDate > today)
+      .map((v) => v.memberId ?? v.memberName)
+  ).size;
 
   const stats: Stat[] = [
     {
