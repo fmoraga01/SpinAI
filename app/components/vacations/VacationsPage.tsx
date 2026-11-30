@@ -137,7 +137,7 @@ export default function VacationsPage() {
     <div className="max-w-6xl mx-auto px-6" style={{ paddingTop: 32, paddingBottom: 64 }}>
       <div style={{ marginBottom: 24 }}>
         <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: "var(--color-primary)", marginBottom: 6 }}>
-          Equipo
+          Visión general
         </p>
         <h1 style={{ fontSize: 28, fontWeight: 700, color: "var(--color-text-primary)", margin: 0, letterSpacing: "-0.01em" }}>
           Vacaciones del equipo
