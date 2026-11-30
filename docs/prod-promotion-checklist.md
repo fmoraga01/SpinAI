@@ -268,14 +268,13 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
   el mismo `SUPABASE_SERVICE_ROLE_KEY` ya configurado en Production desde
   la promoción del 2026-07-30); sin diff en `lib/featureFlags.ts` entre
   ramas.
-  - **Hay un bloque de SQL pendiente de correr en Supabase prod**, a
-    diferencia de los cutovers anteriores desde 2026-08-07:
+  - **Bloque de SQL para Supabase prod**, a diferencia de los cutovers
+    anteriores desde 2026-08-07:
     `supabase/migrations/20261130120000_crear_vacations.sql` — crea la
     tabla `vacations` (RLS habilitado, sin policy para `anon`, mismo
     patrón que `members`/`assignments`/`templates`/`assignment_logs`
-    desde `20260730120000_bloquear_acceso_anon.sql`). Pendiente de
-    confirmación del usuario tras correrlo en el Supabase de prod y probar
-    `/vacaciones` ahí.
+    desde `20260730120000_bloquear_acceso_anon.sql`). Confirmado por el
+    usuario: migración aplicada en el Supabase de prod.
 
 - 2026-11-30: **promoción ejecutada.** `dev` estaba 2 commits adelante de
   `main` (registro de la promoción anterior en este checklist, más un
@@ -284,7 +283,7 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
   de entorno nuevas, sin diff en `lib/featureFlags.ts`. `npm run verify`
   (lint + build + 93 tests + check-sdd-state) en verde sobre `dev` antes
   de promover. `main` avanzó por fast-forward de `b8b5384` a `c35b24b`
-  (sin conflictos) vía `git push origin origin/dev:main`. Sigue pendiente
-  el mismo bloque de SQL de la promoción anterior
-  (`20261130120000_crear_vacations.sql`) — no se agregó ninguna migración
-  nueva en este cutover.
+  (sin conflictos) vía `git push origin origin/dev:main`. No se agregó
+  ninguna migración nueva en este cutover; el bloque de SQL de la
+  promoción anterior (`20261130120000_crear_vacations.sql`) quedó
+  confirmado como aplicado en el Supabase de prod por el usuario.
