@@ -55,6 +55,7 @@ export default function Nav() {
   const noticiasActive = pathname?.startsWith("/noticias") ?? false;
   const proyectosActive = pathname?.startsWith("/proyectos") ?? false;
   const stateOfAiActive = pathname?.startsWith("/state-of-ai") ?? false;
+  const vacacionesActive = pathname?.startsWith("/vacaciones") ?? false;
   const [rouletteVisible, setRouletteVisible] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -115,6 +116,7 @@ export default function Nav() {
           )}
           <NavLink href="/noticias" active={noticiasActive}>Noticias de IA</NavLink>
           <NavLink href="/state-of-ai" active={stateOfAiActive}>State of AI</NavLink>
+          <NavLink href="/vacaciones" active={vacacionesActive}>Vacaciones</NavLink>
           {visibleLinks.map(({ view, label }) => {
             const active = drawer === view;
             return (

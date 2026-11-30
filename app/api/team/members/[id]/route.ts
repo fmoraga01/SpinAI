@@ -21,14 +21,16 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   if (name !== undefined) {
     const trimmed = name.trim();
-    const [{ error: e1 }, { error: e2 }, { error: e3 }] = await Promise.all([
+    const [{ error: e1 }, { error: e2 }, { error: e3 }, { error: e4 }] = await Promise.all([
       db.from("members").update({ name: trimmed }).eq("id", id),
       db.from("assignments").update({ member_name: trimmed }).eq("member_id", id),
       db.from("templates").update({ member_name: trimmed }).eq("member_id", id),
+      db.from("vacations").update({ member_name: trimmed }).eq("member_id", id),
     ]);
     if (e1) return NextResponse.json({ error: e1.message }, { status: 500 });
     if (e2) return NextResponse.json({ error: e2.message }, { status: 500 });
     if (e3) return NextResponse.json({ error: e3.message }, { status: 500 });
+    if (e4) return NextResponse.json({ error: e4.message }, { status: 500 });
   }
 
   if (email !== undefined) {
@@ -54,6 +56,8 @@ export async function DELETE(req: NextRequest, { params }: { params: Promise<{ i
     .gte("date", today);
   // Delete past assignments (no longer relevant)
   await db.from("assignments").delete().eq("member_id", id).lt("date", today);
+  // Vacaciones: se conservan como historial, solo se desvincula el integrante
+  await db.from("vacations").update({ member_id: null }).eq("member_id", id);
 
   const { error } = await db.from("members").delete().eq("id", id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });

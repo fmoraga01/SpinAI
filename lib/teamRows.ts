@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { AppData, Assignment, LogEntry, MeetingTiming, TeamMember } from "./types";
+import { AppData, Assignment, LogEntry, MeetingTiming, TeamMember, Vacation, VacationStatus } from "./types";
 
 /**
  * Helpers server-side compartidos por las rutas de app/api/team/** —
@@ -38,6 +38,20 @@ export function rowToLog(row: Record<string, unknown>): LogEntry {
     memberBName: row.member_b_name as string,
     dateA: row.date_a as string,
     dateB: row.date_b as string,
+    createdAt: row.created_at as string,
+  };
+}
+
+export function rowToVacation(row: Record<string, unknown>): Vacation {
+  return {
+    id: row.id as string,
+    memberId: (row.member_id as string | null) ?? null,
+    memberName: row.member_name as string,
+    startDate: row.start_date as string,
+    endDate: row.end_date as string,
+    businessDays: row.business_days as number,
+    status: row.status as VacationStatus,
+    notes: (row.notes as string | null) ?? undefined,
     createdAt: row.created_at as string,
   };
 }

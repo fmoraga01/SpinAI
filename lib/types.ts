@@ -93,3 +93,17 @@ export interface Project {
   kpis: ProjectKpi[];
   updates: WeeklyUpdate[]; // orden de inserción arbitrario; se ordena al leer
 }
+
+export type VacationStatus = "pendiente" | "aprobada";
+
+export interface Vacation {
+  id: string;
+  memberId: string | null;
+  memberName: string;
+  startDate: string; // ISO date string (yyyy-mm-dd)
+  endDate: string; // ISO date string (yyyy-mm-dd)
+  businessDays: number;
+  status: VacationStatus;
+  notes?: string;
+  createdAt: string;
+}

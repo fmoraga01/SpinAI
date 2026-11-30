@@ -1,4 +1,4 @@
-import { AppData, TeamMember, Template, LogEntry } from "./types";
+import { AppData, TeamMember, Template, LogEntry, Vacation, VacationStatus } from "./types";
 import { getNextFridays as getNextFridaysShared } from "./teamRows";
 
 /**
@@ -133,4 +133,45 @@ export async function saveTemplate(template: Template): Promise<void> {
     body: JSON.stringify(template),
   });
   if (!res.ok) throw new Error(await errorMessage(res, `No se pudo guardar la plantilla (${res.status})`));
+}
+
+// ─── Vacaciones ───────────────────────────────────────────────────────────────
+
+export interface VacationInput {
+  memberId: string;
+  memberName: string;
+  startDate: string;
+  endDate: string;
+  status: VacationStatus;
+  notes?: string;
+}
+
+export async function loadVacations(): Promise<Vacation[]> {
+  const res = await fetch("/api/team/vacations");
+  if (!res.ok) throw new Error(await errorMessage(res, `No se pudieron cargar las vacaciones (${res.status})`));
+  return res.json();
+}
+
+export async function addVacation(input: VacationInput): Promise<Vacation> {
+  const res = await fetch("/api/team/vacations", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(await errorMessage(res, `No se pudo agregar la solicitud de vacaciones (${res.status})`));
+  return res.json();
+}
+
+export async function updateVacation(id: string, input: VacationInput): Promise<void> {
+  const res = await fetch(`/api/team/vacations/${id}`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw new Error(await errorMessage(res, `No se pudo actualizar la solicitud de vacaciones (${res.status})`));
+}
+
+export async function removeVacation(id: string): Promise<void> {
+  const res = await fetch(`/api/team/vacations/${id}`, { method: "DELETE" });
+  if (!res.ok) throw new Error(await errorMessage(res, `No se pudo eliminar la solicitud de vacaciones (${res.status})`));
 }

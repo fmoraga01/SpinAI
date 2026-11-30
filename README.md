@@ -25,6 +25,7 @@ SpinAI es una app interna para equipos que necesitan rotar el rol de facilitador
 - **Microinteracciones de entrada** — animaciones sutiles de fade + desplazamiento (220–320ms, con stagger por fila/sección) al abrir el log de cambios, el calendario, la vista "preparar lámina" y la vista de equipo; respetan `prefers-reduced-motion` desde el primer paint
 - **Noticias de IA** (`/noticias`) — feed curado de actualidad de IA, agregado desde 10 fuentes (OpenAI, Google DeepMind, Hugging Face, MIT Technology Review, The Verge, Ars Technica, TechCrunch, VentureBeat, Wired, Import AI), con filtro por fuente, paginación y aviso de "suscripción requerida" cuando aplica. Se refresca automáticamente cada 3 horas vía GitHub Actions
 - **State of AI** (`/state-of-ai`) — panel del estado del ecosistema de modelos de IA: resumen ejecutivo generado automáticamente, timeline de lanzamientos recientes, ranking de modelos por índice de inteligencia (Artificial Analysis) con comparador de hasta 4 modelos, relación inteligencia-vs-precio, ranking de laboratorios, trending de Hugging Face (modelos y papers), papers recientes de arXiv (cs.AI), y un mapa curado del panorama de IA y de agentes. Los datos (modelos, papers de arXiv y trending de Hugging Face) se refrescan automáticamente todos los días vía GitHub Actions
+- **Vacaciones del equipo** (`/vacaciones`) — calendario mensual/semanal/anual de vacaciones por integrante, con bloques de color diferenciados por persona y por estado (aprobada/pendiente), indicadores de coincidencias y de baja disponibilidad del equipo, tarjetas resumen, filtros (integrante, estado, período) y alta/edición/eliminación de solicitudes con selección de rango directo sobre el calendario. Los días se cuentan en días hábiles (lunes a viernes). Mismo patrón que el resto del equipo/asignaciones: acceso solo vía `app/api/team/vacations/**` (`isAuthenticated` + `getSupabaseAdmin`), nunca Supabase directo desde el cliente
 
 ---
 
@@ -159,8 +160,9 @@ Abre [http://localhost:3000](http://localhost:3000)
 ## Base de datos (Supabase)
 
 Tablas requeridas: `members`, `assignments`, `templates`, `assignment_logs`,
-`news_items` (Noticias de IA), `ai_models` y `research_papers` y
-`hf_trending` (State of AI) — ver `supabase/migrations/`.
+`vacations` (Vacaciones del equipo), `news_items` (Noticias de IA),
+`ai_models` y `research_papers` y `hf_trending` (State of AI) — ver
+`supabase/migrations/`.
 
 Para habilitar emails, agrega la columna de email a la tabla de miembros:
 
