@@ -12,5 +12,5 @@ jobs:
     steps:
       - name: Refresh AI models snapshot
         run: |
-          curl -f -X GET "${{ secrets.APP_URL }}/api/cron/refresh-state-of-ai" \
+          curl --fail-with-body -sS -X GET "${{ secrets.APP_URL }}/api/cron/refresh-state-of-ai" \
             -H "x-cron-secret: ${{ secrets.CRON_SECRET }}"
