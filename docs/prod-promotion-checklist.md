@@ -300,3 +300,21 @@ todo `/proyectos`) se rompe para quien siga sirviendo el código viejo.
   de promover. `main` avanzó por fast-forward de `c35b24b` a `7adb366`
   (sin conflictos) vía `git push origin origin/dev:main`. Sin bloque de
   SQL que correr en este cutover.
+
+- 2026-12-11: **promoción ejecutada.** `dev` estaba 2 commits adelante de
+  `main` (registro de la promoción anterior en este checklist, más un fix
+  del refresco diario de State of AI: fallaba con 502 desde el 2026-11-05
+  porque Artificial Analysis reorganizó su API v2 y
+  `/api/v2/data/llms/models` dejó de existir. Ahora usa
+  `/api/v2/language/models/free` con paginación, lee velocidad/latencia
+  desde `performance`/`performance_v3`, calcula el precio blended 3:1 si
+  no viene, deja de escribir `math_index`, y el workflow usa
+  `curl --fail-with-body` para mostrar el error real). Promoción
+  confirmada por el usuario. Sin migraciones SQL nuevas, sin variables de
+  entorno nuevas (usa el mismo `AA_API_KEY` de Production), sin diff en
+  `lib/featureFlags.ts`. `npm run verify` (lint + build + 99 tests +
+  check-sdd-state) en verde sobre `dev` antes de promover. `main` avanzó
+  por fast-forward de `7adb366` a `85bdb89` (sin conflictos) vía
+  `git push origin origin/dev:main`. Verificado en prod: corrida manual
+  del workflow "Refresh State of AI" en verde, `{"ok":true,"upserted":792}`.
+  Sin bloque de SQL que correr en este cutover.
